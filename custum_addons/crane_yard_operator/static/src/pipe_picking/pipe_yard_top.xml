@@ -16,8 +16,8 @@
                                     <t t-else="">Bin Operation View</t>
                                 </h1>
                                 <div class="o_cy_subtitle">
-                                    <t t-if="isTopView">All 14 pipe storage bins. Allocated bin is highlighted for picking.</t>
-                                    <t t-else="">Allocated source bin with four layout-adjacent nearby bins.</t>
+                                    <t t-if="isTopView">All 20 pipe storage bins. Allocated bin is highlighted for picking.</t>
+                                    <t t-else="">Unstacked pipes go to the nearby bin with the fewest pipes, then return to the original bin.</t>
                                 </div>
                             </div>
                             <div class="o_pyt_alloc_chip">
@@ -39,24 +39,21 @@
                                 <div class="o_pyt_card_head">
                                     <div>
                                         <h2 class="o_cy_card_title">Pipe Storage Bins</h2>
-                                        <div class="o_cy_card_sub">Click the allocated bin to open Bin Operation View.</div>
+                                        <div class="o_cy_card_sub">Unstacked pipes wait in the nearby bin with the fewest pipes, then go back to the original bin.</div>
                                     </div>
                                 </div>
                                 <div class="o_pyt_yard">
-                                    <div class="o_pyt_aisle">Crane runway / aisle</div>
-                                    <div t-foreach="rows" t-as="row" t-key="row.key" class="o_pyt_row">
-                                        <div class="o_pyt_row_label" t-esc="row.label"/>
-                                        <div class="o_pyt_bin_row">
-                                            <button t-foreach="row.bins" t-as="bin" t-key="bin.id" type="button"
-                                                    t-attf-class="o_pyt_bin o_pyt_bin--{{bin.statusTone}} {{bin.isAllocated ? 'is-allocated' : ''}} {{bin.isSelected ? 'is-selected' : ''}}"
-                                                    t-on-click="() => this.onBinClick(bin.id)">
-                                                <div class="o_pyt_bin_num" t-esc="bin.number"/>
-                                                <div class="o_pyt_bin_qty"><t t-esc="bin.quantity"/> pipes</div>
-                                                <div class="o_pyt_bin_meta" t-esc="bin.quality || '—'"/>
-                                                <div class="o_pyt_bin_status" t-esc="bin.statusLabel"/>
-                                                <span t-if="bin.isAllocated" class="o_pyt_tag">ALLOCATED</span>
-                                            </button>
-                                        </div>
+                                    <div t-foreach="rows" t-as="row" t-key="row.key" class="o_pyt_bin_row">
+                                        <button t-foreach="row.bins" t-as="bin" t-key="bin.id" type="button"
+                                                t-attf-class="o_pyt_bin o_pyt_bin--{{bin.statusTone}} {{bin.isAllocated ? 'is-allocated' : ''}} {{bin.isSelected ? 'is-selected' : ''}}"
+                                                t-on-click="() => this.onBinClick(bin.id)">
+                                            <div class="o_pyt_bin_num" t-esc="bin.number"/>
+                                            <div class="o_pyt_bin_qty"><t t-esc="bin.quantity"/> pipes</div>
+                                            <div class="o_pyt_bin_meta" t-esc="bin.quality || '—'"/>
+                                            <div class="o_pyt_bin_status" t-esc="bin.statusLabel"/>
+                                            <span t-if="bin.isAllocated" class="o_pyt_tag">ALLOCATED</span>
+                                            <span t-if="bin.isHolding" class="o_pyt_tag o_pyt_tag--temp">TEMPORARY</span>
+                                        </button>
                                     </div>
                                 </div>
                                 <div class="o_cy_actions">
@@ -88,7 +85,7 @@
                                         <div class="o_pyt_bin_num" t-esc="bin.number"/>
                                         <div class="o_pyt_cluster_role">
                                             <t t-if="bin.isAllocated">Allocated Source</t>
-                                            <t t-elif="bin.isTemp">Temp Candidate</t>
+                                            <t t-elif="bin.isTemp">Temporary — fewest pipes</t>
                                             <t t-else="">Nearby</t>
                                         </div>
                                         <div class="o_pyt_bin_qty"><t t-esc="bin.quantity"/> / <t t-esc="bin.capacity"/></div>

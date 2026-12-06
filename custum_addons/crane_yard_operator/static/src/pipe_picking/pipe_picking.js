@@ -16,8 +16,12 @@ const HOOK_MS = 350;
 /** Cache-bust asset rebuild for return-temp + stable pyramid slots. */
 const PIPE_UI_REV = "return-fill-bottom-empties-20261017";
 
-// Four-floor pyramid: bottom has BASE_COUNT pipes, each floor above has one fewer.
-const BASE_COUNT = 4;
+// R1 bottom through R4 top. Each upper row is centered on the row below.
+const ROW_COUNTS = [15, 13, 11, 9];
+
+function rowCount(row) {
+    return ROW_COUNTS[row] || 0;
+}
 
 const PYRAMID_LEFT = 4;
 const PYRAMID_WIDTH = 56;
@@ -68,7 +72,7 @@ const DROP_STEPS = [
 ];
 
 const RESTORE_STEPS = [
-    { id: 1, label: "Temp Pipe Bin" },
+    { id: 1, label: "Off the Pyramid" },
     { id: 2, label: "Return to Pyramid" },
     { id: 3, label: "Completed" },
 ];
@@ -84,8 +88,8 @@ function yardPath(pipe) {
 function demoPyramid() {
     const pipes = {};
     let number = 1;
-    for (let row = 0; row < BASE_COUNT; row++) {
-        for (let col = 0; col < BASE_COUNT - row; col++) {
+    for (let row = 0; row < ROW_COUNTS.length; row++) {
+        for (let col = 0; col < rowCount(row); col++) {
             const num = number++;
             const label = String(num).padStart(2, "0");
             const id = `P-${label}`;
@@ -102,7 +106,7 @@ function demoPyramid() {
                 selected,
                 soNumber: meta.soNumber,
                 binCode: meta.binCode,
-                slotCode: meta.slotCode,
+                slotCode: `R${row + 1}/${String(col + 1).padStart(2, "0")}`,
                 location: "pyramid",
             };
         }
@@ -123,11 +127,18 @@ function demoPyramid() {
         showLoadingComplete: false,
         loadingConfirmed: false,
         restoreComplete: false,
+        unstackChoosing: false,
+        unstackPickIds: [],
         crane: { x: CRANE_HOME, load: null, target: null, task: null, phase: "idle" },
     };
 }
 
 const pyramid = reactive(demoPyramid());
+
+/** Live pyramid used by Unstack and by the Unstacked Pipes screen. */
+export function getPipePyramidState() {
+    return pyramid;
+}
 
 export class PipePicking extends Component {
     static template = "crane_yard_operator.PipePicking";
@@ -241,9 +252,9 @@ export class PipePicking extends Component {
      */
     get floorRows() {
         const rows = [];
-        for (let row = BASE_COUNT - 1; row >= 0; row--) {
+        for (let row = ROW_COUNTS.length - 1; row >= 0; row--) {
             const slots = [];
-            for (let col = 0; col < BASE_COUNT - row; col++) {
+            for (let col = 0; col < rowCount(row); col++) {
                 slots.push({
                     key: `r${row}c${col}`,
                     row,
@@ -251,7 +262,12 @@ export class PipePicking extends Component {
                     pipe: this.pipeAt(row, col) || null,
                 });
             }
-            rows.push({ row, label: `R${row + 1}`, slots });
+            rows.push({
+                row,
+                label: `R${row + 1}`,
+                widthPct: Math.round((slots.length / ROW_COUNTS[0]) * 1000) / 10,
+                slots,
+            });
         }
         return rows;
     }
@@ -286,11 +302,12 @@ export class PipePicking extends Component {
     }
 
     pipeX(pipe) {
-        const cols = BASE_COUNT - pipe.row;
+        const cols = rowCount(pipe.row);
+        const maxCols = ROW_COUNTS[0];
+        const span = cols / maxCols;
         const colCenter = (pipe.col + 0.5) / cols;
-        const leftPad = (pipe.row / BASE_COUNT) * 0.5;
-        const usable = 1 - pipe.row / BASE_COUNT;
-        return PYRAMID_LEFT + PYRAMID_WIDTH * (leftPad + colCenter * usable);
+        const leftPad = (1 - span) / 2;
+        return PYRAMID_LEFT + PYRAMID_WIDTH * (leftPad + colCenter * span);
     }
 
     // ------------------------------------------------------------------
@@ -351,8 +368,8 @@ export class PipePicking extends Component {
      */
     get emptyPyramidSlots() {
         const slots = [];
-        for (let row = 0; row < BASE_COUNT; row++) {
-            for (let col = 0; col < BASE_COUNT - row; col++) {
+        for (let row = 0; row < ROW_COUNTS.length; row++) {
+            for (let col = 0; col < rowCount(row); col++) {
                 if (!this.pipeAt(row, col)) {
                     slots.push({ row, col });
                 }
@@ -366,7 +383,7 @@ export class PipePicking extends Component {
         if (row <= 0) {
             return true;
         }
-        const lowerCols = BASE_COUNT - (row - 1);
+        const lowerCols = rowCount(row - 1);
         // Nestled pipe needs both groove supports when those lower positions exist.
         if (col < lowerCols && !this.pipeAt(row - 1, col)) {
             return false;
@@ -449,6 +466,8 @@ export class PipePicking extends Component {
         const classes = ["o_cy_pipe", `o_cy_pipe--${status === "ready" ? "selected" : status}`];
         if (this.isDropScreen && status === "ready" && !this.state.busy) {
             classes.push("is-pickable");
+        } else if (this.isUnstackScreen && !this.state.busy && this.canLiftUpper(pipe)) {
+            classes.push("is-unstack-choice");
         } else {
             classes.push("is-static");
         }
@@ -531,7 +550,7 @@ export class PipePicking extends Component {
                 tone: "red",
                 icon: "fa-arrow-up",
                 title: "Unstacking Upper Pipe",
-                text: `Moving ${id} to Temporary Pipe Bin ${this.tempBinId} (original position saved).`,
+                text: `Moving ${id} off the pyramid (original position saved).`,
             };
         }
         if (this.state.busy && task === "restore") {
@@ -566,7 +585,7 @@ export class PipePicking extends Component {
                     tone: "primary",
                     icon: "fa-info-circle",
                     title: "No Temporary Pipes",
-                    text: "Unstack upper pipes to the Temporary Pipe Bin first, then return them here after picking.",
+                    text: "Unstack the upper pipes first, then return them here after picking.",
                 };
             }
             if (!this.nextReturnPipe) {
@@ -583,7 +602,7 @@ export class PipePicking extends Component {
                 tone: "primary",
                 icon: "fa-reply",
                 title: "Return Temporary Pipes",
-                text: `${temps} in Temporary Pipe Bin ${this.tempBinId}. Next fill: bottom-up empty at ${slotLabel}.`,
+                text: `${temps} waiting to return. Next fill: bottom-up empty at ${slotLabel}.`,
             };
         }
         if (this.allDropped) {
@@ -592,7 +611,7 @@ export class PipePicking extends Component {
                     tone: "primary",
                     icon: "fa-reply",
                     title: "Return Temporary Pipes",
-                    text: `${this.temporaryRackPipes.length} pipe${this.temporaryRackPipes.length > 1 ? "s remain" : " remains"} in Temporary Pipe Bin ${this.tempBinId}. Open Return Temporary Pipes.`,
+                    text: `${this.temporaryRackPipes.length} pipe${this.temporaryRackPipes.length > 1 ? "s remain" : " remains"} off the pyramid. Open Return Temporary Pipes.`,
                 };
             }
             return {
@@ -618,7 +637,7 @@ export class PipePicking extends Component {
                     tone: "red",
                     icon: "fa-arrow-up",
                     title: "Unstack Upper Pipe First",
-                    text: `${blockers} pipe${blockers > 1 ? "s are" : " is"} stacked above the green pipes. Press Unstack Upper Pipes.`,
+                    text: `${blockers} pipe${blockers > 1 ? "s are" : " is"} stacked above the green pipes. Click an upper pipe to lift it.`,
                 };
             }
             if (blockers) {
@@ -678,7 +697,7 @@ export class PipePicking extends Component {
             return { title: "Moving", text: "Travelling", tone: "primary" };
         }
         if (this.isRestoreScreen) {
-            return { title: "Ready", text: `Return from Temporary Pipe Bin ${this.tempBinId}`, tone: "muted" };
+            return { title: "Ready", text: "Return the next pipe to its pyramid slot", tone: "muted" };
         }
         return { title: "Ready", text: "Waiting for operator", tone: "muted" };
     }
@@ -730,8 +749,27 @@ export class PipePicking extends Component {
     // Actions
     // ------------------------------------------------------------------
 
+    /** An upper pipe can be lifted when it blocks a green pipe and nothing is sitting on it. */
+    canLiftUpper(pipe) {
+        if (!pipe || pipe.location !== "pyramid" || pipe.selected || !this.isFree(pipe)) {
+            return false;
+        }
+        return this.blockers.some((blocker) => blocker.id === pipe.id);
+    }
+
+    /** Highest free red pipe above this one. Clicking a covered pipe lifts that one first. */
+    freePipeAbove(pipe) {
+        return this.pipesAbove(pipe)
+            .filter((above) => this.canLiftUpper(above))
+            .sort((a, b) => b.row - a.row || a.col - b.col)[0] || null;
+    }
+
     onPipeClick(pipe) {
         if (this.state.busy) {
+            return;
+        }
+        if (this.isUnstackScreen && this.pipeStatus(pipe) === "unstack") {
+            this.liftUpperPipe(this.canLiftUpper(pipe) ? pipe : this.freePipeAbove(pipe));
             return;
         }
         // Only free required (green) pipes can be picked on the drop screen.
@@ -740,16 +778,19 @@ export class PipePicking extends Component {
         }
     }
 
-    async unstackUpperPipes() {
-        if (this.state.busy || !this.removableBlockers.length) {
+    /** Button lifts the next free upper pipe. A click on a pipe lifts that pipe. */
+    unstackUpperPipes() {
+        return this.liftUpperPipe(this.removableBlockers[0]);
+    }
+
+    async liftUpperPipe(pipe) {
+        if (this.state.busy || !this.canLiftUpper(pipe)) {
             return;
         }
         this.state.busy = true;
         this.state.restoreComplete = false;
         try {
-            while (this.alive && this.removableBlockers.length) {
-                await this.transfer(this.removableBlockers[0], "rack");
-            }
+            await this.transfer(pipe, "rack");
         } finally {
             this.state.busy = false;
         }

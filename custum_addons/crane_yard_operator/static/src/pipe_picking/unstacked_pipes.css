@@ -1,0 +1,208 @@
+/* Unstacked Pipes — same Crane Yard cards, red only while a pipe is in the temporary bin */
+
+.o_usp_page {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 20px 24px 28px;
+}
+
+.o_usp_kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.o_usp_kpi {
+    padding: 14px 16px;
+}
+
+.o_usp_kpi_label {
+    color: #6b6b80;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.o_usp_kpi_value {
+    margin-top: 4px;
+    color: #15151f;
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.o_usp_kpi_value small {
+    font-size: 13px;
+    font-weight: 600;
+    color: #6b6b80;
+}
+
+.o_usp_kpi_sub {
+    margin-top: 4px;
+    color: #6b6b80;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.o_usp_bins {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.o_usp_bin {
+    padding: 16px 18px;
+}
+
+.o_usp_role {
+    color: #6b6b80;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.o_usp_bin--original .o_usp_bin_id {
+    color: #5b3fd6;
+}
+
+.o_usp_bin--temp .o_usp_bin_id {
+    color: #dc2626;
+}
+
+.o_usp_bin_id {
+    margin: 2px 0 10px;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.o_usp_meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 16px;
+    margin: 0;
+}
+
+.o_usp_meta div {
+    min-width: 0;
+}
+
+.o_usp_meta dt {
+    color: #6b6b80;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.o_usp_meta dd {
+    margin: 2px 0 0;
+    color: #15151f;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.o_usp_note {
+    margin: 12px 0 0;
+    color: #6b6b80;
+    font-size: 12px;
+}
+
+.o_usp_list_card {
+    padding: 16px 18px 18px;
+}
+
+.o_usp_list_head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.o_usp_scroll {
+    overflow: auto;
+    max-height: none;
+    padding: 8px 4px 16px;
+}
+
+.o_usp_pyramid {
+    --usp-gap: 18px;
+    --usp-pipe: clamp(120px, calc((100cqi - (var(--usp-base, 6) - 1) * var(--usp-gap)) / var(--usp-base, 6)), 220px);
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 28px 20px 20px;
+    box-sizing: border-box;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #f8fafc, #e8edf3);
+    border: 1px solid #e8e8f0;
+}
+
+.o_usp_row {
+    display: flex;
+    justify-content: center;
+    gap: var(--usp-gap);
+    width: 100%;
+}
+
+.o_usp_row + .o_usp_row {
+    margin-top: calc(var(--usp-pipe) * -0.16);
+}
+
+.o_usp_pipe_body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--usp-pipe);
+    height: var(--usp-pipe);
+    border-radius: 50%;
+    border: 3px solid rgba(0, 0, 0, 0.18);
+    background:
+        radial-gradient(circle at 50% 50%,
+            #fecaca 0 28%,
+            rgba(0, 0, 0, 0.22) 30% 34%,
+            #ef4444 36% 100%);
+    color: #fff;
+    font-size: calc(var(--usp-pipe) * 0.26);
+    font-weight: 800;
+    box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.35),
+        0 4px 10px rgba(20, 30, 50, 0.16);
+}
+
+.o_usp_done {
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #f5f3ff;
+    color: #5b3fd6;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+@media (max-width: 1100px) {
+    .o_usp_kpis,
+    .o_usp_bins {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 720px) {
+    .o_usp_kpis,
+    .o_usp_bins,
+    .o_usp_list_head {
+        grid-template-columns: 1fr;
+        display: grid;
+    }
+}

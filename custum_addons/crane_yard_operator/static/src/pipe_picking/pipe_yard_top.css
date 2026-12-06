@@ -90,51 +90,16 @@
 .o_pyt_yard {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
     padding: 16px;
     border-radius: 12px;
     border: 1px solid #e8e8f0;
     background: linear-gradient(180deg, #f8fafc, #eef1f6);
 }
 
-.o_pyt_aisle {
-    text-align: center;
-    padding: 6px 10px;
-    border-radius: 6px;
-    border: 1px dashed #c7c9d4;
-    background: rgba(255, 255, 255, 0.7);
-    color: #6b7280;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
-
-.o_pyt_row {
-    display: flex;
-    align-items: stretch;
-    gap: 10px;
-}
-
-.o_pyt_row_label {
-    flex: 0 0 88px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 8px;
-    border-radius: 8px;
-    background: #fff;
-    border: 1px solid #e8e8f0;
-    color: #6b7280;
-    font-size: 11px;
-    font-weight: 700;
-    text-align: center;
-}
-
 .o_pyt_bin_row {
-    flex: 1;
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 10px;
 }
 
@@ -230,9 +195,13 @@
     letter-spacing: 0.04em;
 }
 
+.o_pyt_tag--temp {
+    background: #dc2626;
+}
+
 .o_pyt_cluster {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 12px;
     margin-bottom: 8px;
 }
@@ -282,13 +251,6 @@
 @media (max-width: 768px) {
     .o_pyt_page {
         padding: 14px;
-    }
-    .o_pyt_row {
-        flex-direction: column;
-    }
-    .o_pyt_row_label {
-        flex: none;
-        width: 100%;
     }
     .o_pyt_bin_row,
     .o_pyt_cluster {

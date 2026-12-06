@@ -8,12 +8,24 @@
     margin: 0;
 }
 
+/* Pyramid uses the full content width. The pick list sits under it
+   so the empty area on the right becomes larger pipes. */
+.o_cy_pipe_screen .o_cy_body {
+    grid-template-columns: minmax(0, 1fr);
+}
+
 .o_cy .o_cy_yard_card {
-    min-height: calc(100vh - 320px);
+    min-height: calc(100vh - 220px);
+    display: flex;
+    flex-direction: column;
+    width: 100%;
 }
 
 .o_cy .o_cy_yard {
     min-height: 420px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
 }
 
 .o_cy_header--pipe {
@@ -260,30 +272,37 @@
 .o_cy_pipe_yard {
     display: flex;
     align-items: flex-end;
-    gap: 16px;
+    justify-content: stretch;
+    gap: 20px;
+    width: 100%;
+    max-width: none;
 }
 
 .o_cy_pipe_area {
-    flex: 1 1 58%;
+    flex: 1 1 0;
     min-width: 0;
+    width: auto;
 }
 
 .o_cy_pipe_dest {
-    flex: 0 0 30%;
-    min-width: 180px;
+    flex: 0 0 320px;
+    width: 320px;
 }
 
 .o_cy_pipe_pyramid--floors {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: stretch;
     gap: 14px;
+    width: 100%;
+    box-sizing: border-box;
     padding: 24px 16px 18px;
     border-radius: 14px;
     background: linear-gradient(180deg, #f8fafc, #e8edf3);
     border: 1px solid #e8e8f0;
-    min-height: 420px;
-    height: 100%;
+    min-height: 480px;
+    height: auto;
+    flex: 1;
     justify-content: flex-end;
 }
 
@@ -303,20 +322,33 @@
 }
 
 .o_cy_pipe_floor_row {
-    flex: 1;
+    flex: 1 1 auto;
     display: flex;
     justify-content: center;
     flex-wrap: nowrap;
-    gap: 12px 10px;
+    min-width: 0;
+    width: 100%;
     margin-bottom: 2px;
 }
 
-/* Fixed slot wrapper — empty slots hold space so the pyramid does not collapse/jumble */
+.o_cy_pipe_floor_track {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+}
+
+/* Bottom row shares the full pyramid width, so each pipe grows into the empty area */
 .o_cy_pipe_slot {
-    flex: 0 0 78px;
-    width: 78px;
-    min-height: 92px;
-    display: inline-flex;
+    flex: 1 1 0;
+    width: 0;
+    min-width: 0;
+    max-width: none;
+    min-height: 0;
+    display: flex;
     align-items: flex-start;
     justify-content: center;
 }
@@ -347,10 +379,10 @@
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    width: 78px;
-    height: 92px;
-    min-width: 78px;
-    min-height: 92px;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
     padding: 0;
     border: none;
     background: transparent !important;
@@ -370,9 +402,11 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 70px;
-    height: 70px;
-    flex: 0 0 70px;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    aspect-ratio: 1;
+    flex: 0 0 auto;
     padding: 0;
     border: 3px solid rgba(0, 0, 0, 0.18) !important;
     border-radius: 50% !important;
@@ -414,7 +448,7 @@
 .o_cy .o_cy_pipe_label {
     position: relative;
     z-index: 2;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 800;
     letter-spacing: 0.02em;
     text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
@@ -424,13 +458,13 @@
 .o_cy .o_cy_pipe_so {
     display: block;
     margin-top: 4px;
-    max-width: 78px;
-    padding: 2px 5px;
-    border-radius: 5px;
+    max-width: 100%;
+    padding: 1px 2px;
+    border-radius: 4px;
     background: rgba(255, 255, 255, 0.92);
     border: 1px solid #e2e8f0;
     color: #334155;
-    font-size: 11px;
+    font-size: 8px;
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: 0.01em;
@@ -479,6 +513,26 @@
     --cy-pipe: #ef4444;
     --cy-pipe-text: #7f1d1d;
     --cy-pipe-hole: #fecaca;
+}
+
+.o_cy .o_cy_pipe--unstack-pick {
+    --cy-pipe: #f97316;
+    --cy-pipe-text: #7c2d12;
+    --cy-pipe-hole: #ffedd5;
+}
+
+.o_cy .o_cy_pipe--unstack-pick .o_cy_pipe_body {
+    color: #7c2d12 !important;
+    border-color: #ea580c !important;
+    border-style: solid !important;
+    box-shadow:
+        0 0 0 4px rgba(249, 115, 22, 0.45),
+        inset 0 2px 4px rgba(255, 255, 255, 0.35),
+        0 4px 10px rgba(20, 30, 50, 0.18) !important;
+}
+
+.o_cy .o_cy_pipe.is-unstack-choice {
+    cursor: pointer;
 }
 
 .o_cy .o_cy_pipe--unstack .o_cy_pipe_body {
@@ -709,30 +763,30 @@
     }
 
     .o_cy_pipe_slot {
-        flex-basis: 70px;
-        width: 70px;
-        min-height: 84px;
+        flex: 1 1 0;
+        width: 0;
+        min-width: 0;
     }
 
     .o_cy .o_cy_pipe {
-        width: 70px;
-        height: 84px;
-        min-width: 70px;
-        min-height: 84px;
+        width: 100%;
+        height: auto;
+        min-width: 0;
+        min-height: 0;
     }
 
     .o_cy .o_cy_pipe_body {
-        width: 62px;
-        height: 62px;
-        flex-basis: 62px;
+        width: 100%;
+        height: auto;
+        flex-basis: auto;
     }
 
     .o_cy .o_cy_pipe_label {
-        font-size: 15px;
+        font-size: 12px;
     }
 
     .o_cy_pipe_floor_row {
-        gap: 10px 8px;
+        gap: 3px 2px;
     }
 }
 

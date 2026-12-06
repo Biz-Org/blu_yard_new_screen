@@ -6,7 +6,7 @@
             <div class="o_cy_layout">
             <CraneYardNav active="navKey" disabled="state.busy"/>
             <div class="o_cy_content">
-            <div class="o_cy_page">
+            <div class="o_cy_page o_cy_pipe_screen">
 
                 <header class="o_cy_header o_cy_header--pipe">
                     <div>
@@ -24,10 +24,10 @@
                             </div>
                             <i class="fa fa-long-arrow-right o_cy_route_arrow"/>
                             <div t-if="isUnstackScreen" class="o_cy_route_chip o_cy_route_chip--final">
-                                <i class="fa fa-inbox"/>
+                                <i class="fa fa-arrow-up"/>
                                 <div>
-                                    <div class="o_cy_route_label">Upper Pipes To</div>
-                                    <div class="o_cy_route_value">Temporary Pipe Bin <t t-esc="tempBinId"/></div>
+                                    <div class="o_cy_route_label">Upper Pipes</div>
+                                    <div class="o_cy_route_value">Clear the stack</div>
                                 </div>
                             </div>
                             <div t-elif="isRestoreScreen" class="o_cy_route_chip o_cy_route_chip--final">
@@ -112,7 +112,7 @@
                                         <span class="o_cy_kpi_icon o_cy_kpi_icon--primary"><i class="fa fa-check"/></span>
                                     </div>
                                     <div class="o_cy_kpi_value"><t t-esc="state.rack.length"/> <small>pipes</small></div>
-                                    <div class="o_cy_kpi_sub">In Temporary Pipe Bin <t t-esc="tempBinId"/></div>
+                                    <div class="o_cy_kpi_sub">Moved off the pyramid</div>
                                 </div>
                             </t>
                             <t t-elif="isRestoreScreen">
@@ -122,7 +122,7 @@
                                         <span class="o_cy_kpi_icon o_cy_kpi_icon--primary"><i class="fa fa-reply"/></span>
                                     </div>
                                     <div class="o_cy_kpi_value"><t t-esc="temporaryRackPipes.length"/> <small>pipes</small></div>
-                                    <div class="o_cy_kpi_sub">In Temporary Pipe Bin <t t-esc="tempBinId"/></div>
+                                    <div class="o_cy_kpi_sub">Waiting to return</div>
                                 </div>
                                 <div class="o_cy_card o_cy_kpi">
                                     <div class="o_cy_kpi_head">
@@ -208,6 +208,7 @@
                                             <div t-foreach="floorRows" t-as="floor" t-key="floor.row" class="o_cy_pipe_floor">
                                                 <span class="o_cy_pipe_floor_label" t-esc="floor.label"/>
                                                 <div class="o_cy_pipe_floor_row">
+                                                    <div class="o_cy_pipe_floor_track" t-attf-style="width: {{ floor.widthPct }}%">
                                                     <!-- Fixed slots keep pyramid geometry stable when pipes are picked/moved -->
                                                     <div t-foreach="floor.slots" t-as="slot" t-key="slot.key" class="o_cy_pipe_slot">
                                                         <button t-if="slot.pipe" type="button"
@@ -230,6 +231,7 @@
                                                             <span class="o_cy_pipe_body o_cy_pipe_body--empty"/>
                                                         </div>
                                                     </div>
+                                                    </div>
                                                 </div>
                                             </div>
                                             <div t-if="!pyramidPipes.length" class="o_cy_empty">Pyramid empty</div>
@@ -237,33 +239,7 @@
                                         <div class="o_cy_ground"/>
                                     </div>
 
-                                    <div t-if="isUnstackScreen or isRestoreScreen" class="o_cy_pipe_dest o_cy_temp_bin">
-                                        <div class="o_cy_column_head">
-                                            <span class="o_cy_role o_cy_role--temporary">Temporary Pipe Bin</span>
-                                            <span class="o_cy_column_name" t-esc="tempBinId"/>
-                                            <span class="o_cy_column_count"><t t-esc="tempBin.quantity"/> pipes</span>
-                                        </div>
-                                        <div class="o_cy_temp_bin_meta">
-                                            <span t-esc="tempBin.quality || 'Holding unstacked pipes'"/>
-                                            <span>Dropped now: <t t-esc="state.rack.length"/></span>
-                                        </div>
-                                        <div class="o_cy_pipe_rack o_cy_temp_bin_rack">
-                                            <div t-foreach="rackPipes" t-as="pipe" t-key="pipe.id"
-                                                 t-attf-class="o_cy_pipe o_cy_pipe--mini o_cy_pipe--unstacked {{pipe.id === state.landedId ? 'is-landed' : ''}}"
-                                                 t-att-title="'Temp bin ' + tempBinId + ' · home R' + (pipe.homeRow + 1) + '/P' + (pipe.homeCol + 1) + ' · ' + pipe.id">
-                                                <span class="o_cy_pipe_body">
-                                                    <span class="o_cy_pipe_label" t-esc="pipe.label"/>
-                                                </span>
-                                                <span class="o_cy_pipe_so" t-esc="pipe.soNumber"/>
-                                            </div>
-                                            <div t-if="!state.rack.length" class="o_cy_empty">
-                                                <t t-esc="isRestoreScreen ? 'No temporary pipes' : 'Upper pipes drop into this bin'"/>
-                                            </div>
-                                        </div>
-                                        <div class="o_cy_ground"/>
-                                    </div>
-
-                                    <div t-elif="isDropScreen" class="o_cy_pipe_dest">
+                                    <div t-if="isDropScreen" class="o_cy_pipe_dest">
                                         <div class="o_cy_column_head">
                                             <span class="o_cy_role o_cy_role--final">Truck Loading</span>
                                             <span class="o_cy_column_name"><i class="fa fa-truck"/> <t t-esc="state.order.truck"/></span>
@@ -309,7 +285,7 @@
                                         t-att-disabled="state.busy or !removableBlockers.length"
                                         t-on-click="unstackUpperPipes">
                                     <i class="fa fa-arrow-up"/> Unstack Upper Pipes
-                                    <span t-if="blockers.length" class="o_cy_btn_badge" t-esc="blockers.length"/>
+                                    <span t-if="removableBlockers.length" class="o_cy_btn_badge" t-esc="removableBlockers[0].label"/>
                                 </button>
                                 <button type="button"
                                         t-attf-class="o_cy_btn {{nextPick and !blockers.length ? 'o_cy_btn--primary' : 'o_cy_btn--soft'}}"

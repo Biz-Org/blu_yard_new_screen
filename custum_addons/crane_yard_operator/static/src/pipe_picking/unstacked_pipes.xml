@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="crane_yard_operator.UnstackedPipes">
+        <div class="o_action o_cy h-100">
+            <div class="o_cy_layout">
+                <CraneYardNav active="navKey"/>
+                <div class="o_cy_content">
+                    <div class="o_cy_page o_usp_page">
+
+                        <header class="o_cy_header">
+                            <div>
+                                <div class="o_cy_breadcrumb">RM Yard <span class="mx-1">/</span> <span class="o_cy_breadcrumb_active">Pipe Picking &amp; Dropping</span></div>
+                                <h1 class="o_cy_title">Unstacked Pipes</h1>
+                                <div class="o_cy_subtitle">Pipes moved by Unstack Upper Pipes. The count matches the pipes taken off the source pyramid.</div>
+                            </div>
+                        </header>
+
+                        <div class="o_usp_kpis">
+                            <div class="o_cy_card o_usp_kpi">
+                                <div class="o_usp_kpi_label">Unstacked</div>
+                                <div class="o_usp_kpi_value"><t t-esc="unstackedCount"/> <small>pipes</small></div>
+                                <div class="o_usp_kpi_sub">In temporary bin <t t-esc="tempBin.id"/></div>
+                            </div>
+                            <div class="o_cy_card o_usp_kpi">
+                                <div class="o_usp_kpi_label">Original Bin Qty</div>
+                                <div class="o_usp_kpi_value"><t t-esc="originalBin.quantity"/> <small>pipes</small></div>
+                                <div class="o_usp_kpi_sub" t-esc="originalBin.quality || '—'"/>
+                            </div>
+                            <div class="o_cy_card o_usp_kpi">
+                                <div class="o_usp_kpi_label">Temporary Bin Qty</div>
+                                <div class="o_usp_kpi_value"><t t-esc="tempBin.quantity"/> <small>pipes</small></div>
+                                <div class="o_usp_kpi_sub" t-esc="tempBin.quality || 'Holding unstacked pipes'"/>
+                            </div>
+                        </div>
+
+                        <div class="o_usp_bins">
+                            <section class="o_cy_card o_usp_bin o_usp_bin--original">
+                                <div class="o_usp_role">Original Bin</div>
+                                <div class="o_usp_bin_id" t-esc="originalBin.id"/>
+                                <dl class="o_usp_meta">
+                                    <div><dt>Status</dt><dd t-esc="originalBin.statusLabel"/></div>
+                                    <div><dt>Quality</dt><dd t-esc="originalBin.quality || '—'"/></div>
+                                    <div><dt>Quantity</dt><dd><t t-esc="originalBin.quantity"/> pipes</dd></div>
+                                    <div><dt>Capacity</dt><dd><t t-esc="originalBin.capacity"/> pipes</dd></div>
+                                    <div><dt>Free</dt><dd><t t-esc="originalBin.free"/> pipes</dd></div>
+                                </dl>
+                                <p class="o_usp_note">When the job is done, pipes come back to this bin, in the same slots they left.</p>
+                            </section>
+
+                            <section class="o_cy_card o_usp_bin o_usp_bin--temp">
+                                <div class="o_usp_role">Temporary Bin — fewest pipes nearby</div>
+                                <div class="o_usp_bin_id" t-esc="tempBin.id"/>
+                                <dl class="o_usp_meta">
+                                    <div><dt>Status</dt><dd t-esc="tempBin.statusLabel"/></div>
+                                    <div><dt>Quality</dt><dd t-esc="tempBin.quality || '—'"/></div>
+                                    <div><dt>Quantity</dt><dd><t t-esc="tempBin.quantity"/> pipes</dd></div>
+                                    <div><dt>Holding now</dt><dd><t t-esc="unstackedCount"/> unstacked</dd></div>
+                                    <div><dt>Free</dt><dd><t t-esc="tempBin.free"/> pipes</dd></div>
+                                </dl>
+                                <p class="o_usp_note">Nearby bin with the fewest pipes. Holding only until the pipes return to <t t-esc="originalBin.id"/>.</p>
+                            </section>
+                        </div>
+
+                        <section class="o_cy_card o_usp_list_card">
+                            <div class="o_usp_list_head">
+                                <div>
+                                    <h2 class="o_cy_card_title">Unstacked Pipes</h2>
+                                    <div class="o_cy_card_sub"><t t-esc="unstackedCount"/> pipes from <t t-esc="originalBin.id"/>, waiting in <t t-esc="tempBin.id"/>. Return sends them back to <t t-esc="originalBin.id"/>.</div>
+                                </div>
+                                <button type="button" class="o_cy_btn o_cy_btn--primary" t-att-disabled="!canReturn" t-on-click="returnPipes">
+                                    <i class="fa fa-reply"/> Return Pipes
+                                </button>
+                            </div>
+
+                            <div class="o_usp_scroll">
+                                <div t-if="unstackedCount" class="o_usp_pyramid" t-attf-style="--usp-base: {{ pyramidBase }}">
+                                    <div t-foreach="pyramidRows" t-as="row" t-key="row.key" class="o_usp_row">
+                                        <div t-foreach="row.pipes" t-as="pipe" t-key="pipe.id" class="o_usp_pipe"
+                                             t-att-title="pipe.id + ' · ' + pipe.slotCode + ' · ' + originalBin.id">
+                                            <span class="o_usp_pipe_body" t-esc="pipe.label"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div t-else="" class="o_usp_done">
+                                    No pipes unstacked yet. Use Unstack Upper Pipes. Each pipe that leaves the source pyramid appears here.
+                                </div>
+                            </div>
+                        </section>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>

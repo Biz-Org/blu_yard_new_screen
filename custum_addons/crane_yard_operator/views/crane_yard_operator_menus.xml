@@ -55,6 +55,11 @@
         <field name="tag">crane_yard_operator.pipe_return</field>
     </record>
 
+    <record id="action_unstacked_pipes" model="ir.actions.client">
+        <field name="name">Unstacked Pipes</field>
+        <field name="tag">crane_yard_operator.unstacked_pipes</field>
+    </record>
+
     <menuitem id="menu_crane_yard_root"
               name="Crane Yard"
               action="action_truck_ops"
@@ -128,6 +133,12 @@
               parent="menu_pipe_picking"
               action="action_pipe_unstack"
               sequence="10"/>
+
+    <menuitem id="menu_unstacked_pipes"
+              name="Unstacked Pipes"
+              parent="menu_pipe_picking"
+              action="action_unstacked_pipes"
+              sequence="15"/>
 
     <menuitem id="menu_pipe_drop"
               name="Pick &amp; Drop to Truck"
